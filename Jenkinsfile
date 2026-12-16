@@ -185,7 +185,7 @@ pipeline {
  
                 configFileProvider([
                     configFile(
-                        fileId: "${MAVEN_SETTINGS}",
+                        fileId: 'jfrog-maven-settings',
                         variable: 'MAVEN_SETTINGS_FILE'
                     )
                 ]) {
