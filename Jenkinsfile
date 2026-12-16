@@ -38,8 +38,7 @@ pipeline {
         // =========================================
         // SONARCLOUD CONFIGURATION
         // =========================================
- 
-        SONAR_SERVER = 'SonarCloud'
+
 
         SONAR_URL = 'https://sonarcloud.io/'
  
