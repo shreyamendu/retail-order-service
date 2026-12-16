@@ -124,7 +124,7 @@ pipeline {
  
                 echo 'Running SonarCloud analysis'
  
-                withSonarQubeEnv('SonarQube Cloud') {
+                withSonarQubeEnv('SonarQubeServer') {
  
                     sh '''
                         $MAVEN_COMMAND -B -ntp \
