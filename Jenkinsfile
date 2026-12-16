@@ -39,12 +39,11 @@ pipeline {
         // SONARCLOUD CONFIGURATION
         // =========================================
 
-
         SONAR_URL = 'https://sonarcloud.io/'
  
         SONAR_PROJECT_KEY = 'shreyamendu_retail-order-service'
  
-        SONAR_ORGANIZATION = 'shreyamendu'
+        SONAR_ORGANIZATION_KEY = 'shreyamendu'
  
  
         // =========================================
