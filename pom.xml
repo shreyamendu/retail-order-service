@@ -1,293 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
- 
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-         https://maven.apache.org/xsd/maven-4.0.0.xsd">
- 
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
- 
-    <!-- ================================= -->
-    <!-- PROJECT INFORMATION               -->
-    <!-- ================================= -->
- 
     <groupId>com.retail</groupId>
- 
     <artifactId>retail-order-service</artifactId>
- 
     <version>1.0.0-SNAPSHOT</version>
- 
     <packaging>jar</packaging>
- 
     <name>Retail Order Service</name>
- 
-    <description>
-        Retail Order Management Application
-    </description>
- 
-    <!-- GitHub Repository URL -->
- 
-    <url>
-        https://github.com/shreyamendu/retail-order-service
-    </url>
- 
- 
-    <!-- ================================= -->
-    <!-- PROJECT PROPERTIES                -->
-    <!-- ================================= -->
- 
+    <description>Retail Order Management Application</description>
+    <url>https://github.com/shreyamendu/retail-order-service</url>
+
     <properties>
- 
-        <!-- Java Version -->
- 
         <maven.compiler.release>17</maven.compiler.release>
- 
-        <project.build.sourceEncoding>
-            UTF-8
-        </project.build.sourceEncoding>
- 
- 
-        <!-- JUnit Version -->
- 
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.11.4</junit.version>
- 
- 
-        <!-- ================================= -->
-        <!-- SONARCLOUD CONFIGURATION          -->
-        <!-- ================================= -->
- 
-        <sonar.host.url>
-            https://sonarcloud.io
-        </sonar.host.url>
- 
-        <sonar.organization>
-            shreyamendu
-        </sonar.organization>
- 
-        <sonar.projectKey>
-            shreyamendu_retail-order-service
-        </sonar.projectKey>
- 
-        <sonar.projectName>
-            Retail Order Service
-        </sonar.projectName>
- 
-        <sonar.projectVersion>
-            1.0.0
-        </sonar.projectVersion>
- 
-        <sonar.sources>
-            src/main/java
-        </sonar.sources>
- 
-        <sonar.tests>
-            src/test/java
-        </sonar.tests>
- 
-        <sonar.java.binaries>
-            target/classes
-        </sonar.java.binaries>
- 
- 
-        <!-- JaCoCo Coverage Report -->
- 
-        <sonar.coverage.jacoco.xmlReportPaths>
-            target/site/jacoco/jacoco.xml
-        </sonar.coverage.jacoco.xmlReportPaths>
- 
- 
-        <!-- ================================= -->
-        <!-- JFROG CONFIGURATION               -->
-        <!-- ================================= -->
- 
-        <!-- JFrog Artifactory Base URL -->
- 
-        <jfrog.url>
-            http://18.61.72.141:8082/ui/packages
-        </jfrog.url>
- 
-        <!-- Snapshot Repository -->
- 
-        <jfrog.snapshot.repo>
-            libs-snapshot-local
-        </jfrog.snapshot.repo>
- 
-        <!-- Release Repository -->
- 
-        <jfrog.release.repo>
-            libs-release-local
-        </jfrog.release.repo>
- 
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.organization>shreyamendu</sonar.organization>
+        <sonar.projectKey>shreyamendu_retail-order-service</sonar.projectKey>
+        <sonar.projectName>Retail Order Service</sonar.projectName>
+        <sonar.projectVersion>1.0.0</sonar.projectVersion>
+        <sonar.sources>src/main/java</sonar.sources>
+        <sonar.tests>src/test/java</sonar.tests>
+        <sonar.java.binaries>target/classes</sonar.java.binaries>
+        <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!-- Verify this host and the repository names in JFrog Artifactory. -->
+        <jfrog.url>http://18.61.72.141:8082/artifactory</jfrog.url>
+        <jfrog.snapshot.repo>libs-snapshot-local</jfrog.snapshot.repo>
+        <jfrog.release.repo>libs-release-local</jfrog.release.repo>
     </properties>
- 
- 
-    <!-- ================================= -->
-    <!-- DEPENDENCIES                      -->
-    <!-- ================================= -->
- 
+
     <dependencies>
- 
-        <!-- JUnit 5 -->
- 
         <dependency>
- 
             <groupId>org.junit.jupiter</groupId>
- 
             <artifactId>junit-jupiter</artifactId>
- 
             <version>${junit.version}</version>
- 
             <scope>test</scope>
- 
         </dependency>
- 
     </dependencies>
- 
- 
-    <!-- ================================= -->
-    <!-- JFROG DISTRIBUTION MANAGEMENT     -->
-    <!-- ================================= -->
- 
+
     <distributionManagement>
- 
-        <!-- Snapshot Deployment -->
- 
         <snapshotRepository>
- 
             <id>jfrog-snapshot</id>
- 
             <name>JFrog Snapshot Repository</name>
- 
-            <url>
-                ${http://18.60.254.199:8082/artifactory/libs-release/}/${jfrog.snapshot.repo}
-            </url>
- 
+            <url>${jfrog.url}/${jfrog.snapshot.repo}</url>
         </snapshotRepository>
- 
- 
-        <!-- Release Deployment -->
- 
         <repository>
- 
             <id>jfrog-release</id>
- 
             <name>JFrog Release Repository</name>
- 
-            <url>
-                ${http://18.61.72.141:8082/ui/packages}/${jfrog.release.repo}
-            </url>
- 
+            <url>${jfrog.url}/${jfrog.release.repo}</url>
         </repository>
- 
     </distributionManagement>
- 
- 
-    <!-- ================================= -->
-    <!-- BUILD CONFIGURATION               -->
-    <!-- ================================= -->
- 
+
     <build>
- 
-        <finalName>
-            retail-order-service
-        </finalName>
- 
+        <finalName>retail-order-service</finalName>
         <plugins>
- 
- 
-            <!-- Maven Compiler Plugin -->
- 
             <plugin>
- 
                 <groupId>org.apache.maven.plugins</groupId>
- 
                 <artifactId>maven-compiler-plugin</artifactId>
- 
                 <version>3.13.0</version>
- 
             </plugin>
- 
- 
-            <!-- Maven Surefire Plugin -->
- 
             <plugin>
- 
                 <groupId>org.apache.maven.plugins</groupId>
- 
                 <artifactId>maven-surefire-plugin</artifactId>
- 
                 <version>3.5.2</version>
- 
             </plugin>
- 
- 
-            <!-- JaCoCo Code Coverage Plugin -->
- 
             <plugin>
- 
                 <groupId>org.jacoco</groupId>
- 
                 <artifactId>jacoco-maven-plugin</artifactId>
- 
                 <version>0.8.12</version>
- 
                 <executions>
- 
                     <execution>
- 
                         <id>prepare-agent</id>
- 
-                        <goals>
-                            <goal>prepare-agent</goal>
-                        </goals>
- 
+                        <goals><goal>prepare-agent</goal></goals>
                     </execution>
- 
- 
                     <execution>
- 
                         <id>generate-report</id>
- 
                         <phase>verify</phase>
- 
-                        <goals>
-                            <goal>report</goal>
-                        </goals>
- 
+                        <goals><goal>report</goal></goals>
                     </execution>
- 
                 </executions>
- 
             </plugin>
- 
- 
-            <!-- SonarCloud Maven Scanner -->
- 
             <plugin>
- 
                 <groupId>org.sonarsource.scanner.maven</groupId>
- 
                 <artifactId>sonar-maven-plugin</artifactId>
- 
                 <version>5.1.0.4751</version>
- 
             </plugin>
- 
- 
-            <!-- Maven Deploy Plugin for JFrog -->
- 
             <plugin>
- 
                 <groupId>org.apache.maven.plugins</groupId>
- 
                 <artifactId>maven-deploy-plugin</artifactId>
- 
                 <version>3.1.3</version>
- 
             </plugin>
- 
         </plugins>
- 
     </build>
- 
 </project>
