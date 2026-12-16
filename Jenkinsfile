@@ -1,216 +1,107 @@
 pipeline {
-
     agent any
 
     environment {
-
-        // =========================================
-        // GITHUB CONFIGURATION
-        // =========================================
-
         GIT_REPO = 'https://github.com/shreyamendu/retail-order-service'
         GIT_BRANCH = 'main'
         GIT_CREDENTIALS = 'github-credentials'
-
-
-        // =========================================
-        // APPLICATION CONFIGURATION
-        // =========================================
-
-        APP_NAME = 'retail-order-service'
-        APP_VERSION = '1.0.0-SNAPSHOT'
-
-
-        // =========================================
-        // MAVEN CONFIGURATION
-        // =========================================
-
         MAVEN_COMMAND = 'mvn'
         JUNIT_REPORT = '**/target/surefire-reports/TEST-*.xml'
         JAR_FILE = 'target/*.jar'
-
-
-        // =========================================
-        // SONARCLOUD CONFIGURATION
-        // =========================================
-
-        SONAR_SERVER = 'SonarQubeServer'
-        SONAR_URL = 'https://sonarcloud.io/'
         SONAR_PROJECT_KEY = 'shreyamendu_retail-order-service'
         SONAR_ORGANIZATION_KEY = 'shreyamendu'
-
-
-        // =========================================
-        // JFROG CONFIGURATION
-        // =========================================
-
-        JFROG_SNAPSHOT_REPO = 'libs-snapshot-local'
-        JFROG_RELEASE_REPO = 'libs-release-local'
-
     }
-
 
     stages {
-
-        // =========================================
-        // STAGE 1: GITHUB CHECKOUT
-        // =========================================
-
         stage('Git Checkout') {
-
             steps {
-
-                echo "Checking out ${GIT_BRANCH} from GitHub"
-
-                git branch: "${GIT_BRANCH}",
-                    credentialsId: "${GIT_CREDENTIALS}",
-                    url: "${GIT_REPO}"
-
+                git branch: "${GIT_BRANCH}", credentialsId: "${GIT_CREDENTIALS}", url: "${GIT_REPO}"
             }
         }
-
-
-        // =========================================
-        // STAGE 2: MAVEN BUILD + JUNIT + JACOCO
-        // =========================================
 
         stage('Maven Build and JUnit Tests') {
-
             steps {
-
-                echo 'Building application and running JUnit tests'
-
-                sh '''
-                    $MAVEN_COMMAND -B -ntp clean verify
-                '''
-
+                sh '$MAVEN_COMMAND -B -ntp clean verify'
             }
-
             post {
-
                 always {
-
-                    junit testResults: "${JUNIT_REPORT}",
-                          allowEmptyResults: false
-
+                    junit testResults: "${JUNIT_REPORT}", allowEmptyResults: false
                 }
             }
         }
-
-
-        // =========================================
-        // STAGE 3: SONARCLOUD ANALYSIS
-        // =========================================
 
         stage('SonarCloud Analysis') {
-
             steps {
-
-                echo 'Running SonarCloud analysis'
-
                 withSonarQubeEnv('SonarQubeServer') {
-
                     sh '''
-                        $MAVEN_COMMAND -B -ntp \
-                        sonar:sonar \
-                        -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
-                        -Dsonar.organization="$SONAR_ORGANIZATION_KEY"
+                        $MAVEN_COMMAND -B -ntp sonar:sonar \
+                            -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
+                            -Dsonar.organization="$SONAR_ORGANIZATION_KEY"
                     '''
-
                 }
             }
         }
-
-
-        // =========================================
-        // STAGE 4: SONARCLOUD QUALITY GATE
-        // =========================================
 
         stage('SonarCloud Quality Gate') {
-
             steps {
-
                 timeout(time: 10, unit: 'MINUTES') {
-
                     waitForQualityGate abortPipeline: true
-
                 }
             }
         }
 
-
-        // =========================================
-        // STAGE 5: VERIFY JAR
-        // =========================================
-
         stage('Verify JAR Artifact') {
-
             steps {
-
-                echo 'Verifying Maven generated JAR'
-
-                sh '''
-                    ls -lh target/*.jar
-                '''
-
+                sh 'ls -lh target/*.jar'
             }
         }
-
-
-        // =========================================
-        // STAGE 6: DEPLOY TO JFROG
-        // =========================================
 
         stage('Deploy to JFrog Artifactory') {
-
             steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'Jfrogretail',
+                    usernameVariable: 'JFROG_USER',
+                    passwordVariable: 'JFROG_TOKEN'
+                )]) {
+                    sh '''
+                        set +x
+                        umask 077
+                        SETTINGS_FILE=$(mktemp)
+                        export SETTINGS_FILE
+                        trap 'rm -f "$SETTINGS_FILE"' EXIT
 
-                echo 'Deploying Maven artifact to JFrog'
+                        python3 - <<'PY'
+import os
+import xml.etree.ElementTree as ET
 
-                sh '''
-                    $MAVEN_COMMAND -B -ntp deploy -DskipTests
-                '''
-
+settings = ET.Element('settings')
+servers = ET.SubElement(settings, 'servers')
+for server_id in ('jfrog-snapshot', 'jfrog-release'):
+    server = ET.SubElement(servers, 'server')
+    ET.SubElement(server, 'id').text = server_id
+    ET.SubElement(server, 'username').text = os.environ['JFROG_USER']
+    ET.SubElement(server, 'password').text = os.environ['JFROG_TOKEN']
+ET.ElementTree(settings).write(os.environ['SETTINGS_FILE'], encoding='utf-8', xml_declaration=True)
+PY
+                        $MAVEN_COMMAND -B -ntp deploy -DskipTests -s "$SETTINGS_FILE"
+                    '''
+                }
             }
         }
-
     }
-
-
-    // =========================================
-    // POST BUILD ACTIONS
-    // =========================================
 
     post {
-
         success {
-
-            echo 'CI PIPELINE SUCCESSFUL'
-            echo 'Application deployed to JFrog Artifactory'
-
+            echo 'CI PIPELINE SUCCESSFUL: Application deployed to JFrog Artifactory'
         }
-
         failure {
-
-            echo 'CI PIPELINE FAILED'
-            echo 'Check console output for the failed stage'
-
+            echo 'CI PIPELINE FAILED: Check console output for the failed stage'
         }
-
         unstable {
-
             echo 'JUnit tests or another stage marked the build unstable'
-
         }
-
         always {
-
-            archiveArtifacts artifacts: "${JAR_FILE}",
-                             allowEmptyArchive: true,
-                             fingerprint: true
-
+            archiveArtifacts artifacts: "${JAR_FILE}", allowEmptyArchive: true, fingerprint: true
         }
-
     }
-
 }
