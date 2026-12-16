@@ -39,6 +39,8 @@ pipeline {
         // SONARCLOUD CONFIGURATION
         // =========================================
 
+        SONAR_SERVER = 'SonarCloud'
+     
         SONAR_URL = 'https://sonarcloud.io/'
  
         SONAR_PROJECT_KEY = 'shreyamendu_retail-order-service'
@@ -122,13 +124,13 @@ pipeline {
  
                 echo 'Running SonarCloud analysis'
  
-                withSonarQubeEnv("${SONAR_SERVER}") {
+                withSonarQubeEnv(env.SONAR_SERVER) {
  
                     sh '''
                         $MAVEN_COMMAND -B -ntp \
                         sonar:sonar \
                         -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
-                        -Dsonar.organization="$SONAR_ORGANIZATION"
+                        -Dsonar.organization="$SONAR_ORGANIZATION_KEY"
                     '''
  
                 }
