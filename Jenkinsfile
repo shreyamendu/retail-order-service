@@ -58,7 +58,6 @@ pipeline {
  
         JFROG_RELEASE_REPO = 'libs-release-local'
  
-        MAVEN_SETTINGS = 'jfrog-maven-settings'
  
     }
  
@@ -181,19 +180,11 @@ pipeline {
  
             steps {
  
-                echo 'Deploying Maven artifact to JFrog'
- 
-                configFileProvider([
-                    configFile(
-                        fileId: 'jfrog-maven-settings',
-                        variable: 'MAVEN_SETTINGS_FILE'
-                    )
-                ]) {
- 
+                echo 'Deploying Maven artifact to JFrog' 
+              
                     sh '''
-                        $MAVEN_COMMAND -B -ntp deploy \
-                        -DskipTests \
-                        -s "$MAVEN_SETTINGS_FILE"
+                        $MAVEN_COMMAND -B -ntp deploy -DskipTests
+                        
                     '''
  
                 }
